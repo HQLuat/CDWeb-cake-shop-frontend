@@ -4,6 +4,7 @@ import cartReducer from "../features/cart/cartSlice";
 import productReducer from "../features/product/productSlice";
 import orderReducer from "../features/order/orderSlice";
 import userOrderReducer from "../features/order/userOrderSlice";
+import analyticsReducer from "../features/analytics/analyticsSlice";
 
 export const store = configureStore({
   reducer: {
@@ -12,6 +13,7 @@ export const store = configureStore({
     cart: cartReducer,
     order: orderReducer,         // admin
     userOrder: userOrderReducer, // user
+    analytics: analyticsReducer,
   },
 });
 
