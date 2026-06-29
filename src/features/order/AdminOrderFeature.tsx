@@ -58,8 +58,11 @@ function AdminOrderFeature() {
     setPage(1);
   };
 
-  const handleUpdateStatus = (id: number, newStatus: OrderStatus) => {
-    dispatch(updateOrderStatus({ id, status: newStatus }));
+  const handleUpdateStatus = async (id: number, newStatus: OrderStatus) => {
+    const actionResult = await dispatch(updateOrderStatus({ id, status: newStatus }));
+    if (updateOrderStatus.fulfilled.match(actionResult)) {
+      load();
+    }
   };
 
   // ── Render ───────────────────────────────────────────────────

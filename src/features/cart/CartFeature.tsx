@@ -84,7 +84,7 @@ export default function CartFeature() {
   }
 
   const shippingFee = cart.totalAmount > 500000 ? 0 : 30000;
-  const total = Math.max(0, cart.totalAmount + shippingFee - discount);
+  const total = Math.max(0, cart.totalAmount - discount);
 
   return (
     <div className="bg-gray-50 min-h-screen pt-28 md:pt-32 pb-12 px-4 md:px-8 lg:px-16">
@@ -211,7 +211,6 @@ export default function CartFeature() {
               <h3 className="text-base font-bold text-gray-800 border-b border-gray-100 pb-3 font-lora">
                 Tóm Tắt Đơn Hàng
               </h3>
-
               <div className="space-y-2.5 text-sm text-gray-600">
                 <div className="flex justify-between">
                   <span>Tạm tính ({cart.totalQuantity} sản phẩm)</span>
@@ -219,18 +218,7 @@ export default function CartFeature() {
                     {cart.totalAmount.toLocaleString("vi-VN")}đ
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Phí vận chuyển</span>
-                  <span className="font-semibold text-gray-800">
-                    {shippingFee === 0 ? (
-                      <span className="text-green-600 font-medium">
-                        Miễn phí
-                      </span>
-                    ) : (
-                      `${shippingFee.toLocaleString("vi-VN")}đ`
-                    )}
-                  </span>
-                </div>
+
                 {discount > 0 && (
                   <div className="flex justify-between text-green-600">
                     <span>Giảm giá</span>

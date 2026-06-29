@@ -106,9 +106,11 @@ function OrderTable({
                       {order.orderStatus === "PENDING" && (
                         <>
                           <button
-                            onClick={() =>
-                              onUpdateStatus(order.id, "CONFIRMED")
-                            }
+                            onClick={() => {
+                              if (window.confirm(`Xác nhận duyệt đơn hàng #${order.id}?`)) {
+                                onUpdateStatus(order.id, "CONFIRMED");
+                              }
+                            }}
                             className="flex items-center gap-1.5 px-3 py-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors text-xs font-semibold border border-blue-100 cursor-pointer"
                             title="Xác nhận đơn"
                           >
@@ -116,9 +118,11 @@ function OrderTable({
                             Xác nhận
                           </button>
                           <button
-                            onClick={() =>
-                              onUpdateStatus(order.id, "CANCELLED")
-                            }
+                            onClick={() => {
+                              if (window.confirm(`Bạn có chắc chắn muốn hủy đơn hàng #${order.id}?`)) {
+                                onUpdateStatus(order.id, "CANCELLED");
+                              }
+                            }}
                             className="flex items-center gap-1.5 px-3 py-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors text-xs font-semibold border border-red-100 cursor-pointer"
                             title="Hủy đơn"
                           >
@@ -132,9 +136,11 @@ function OrderTable({
                       {order.orderStatus === "CONFIRMED" && (
                         <>
                           <button
-                            onClick={() =>
-                              onUpdateStatus(order.id, "SHIPPING")
-                            }
+                            onClick={() => {
+                              if (window.confirm(`Xác nhận bắt đầu giao đơn hàng #${order.id}?`)) {
+                                onUpdateStatus(order.id, "SHIPPING");
+                              }
+                            }}
                             className="flex items-center gap-1.5 px-3 py-1.5 text-indigo-500 hover:bg-indigo-50 rounded-lg transition-colors text-xs font-semibold border border-indigo-100 cursor-pointer"
                             title="Giao hàng"
                           >
@@ -142,9 +148,11 @@ function OrderTable({
                             Giao hàng
                           </button>
                           <button
-                            onClick={() =>
-                              onUpdateStatus(order.id, "CANCELLED")
-                            }
+                            onClick={() => {
+                              if (window.confirm(`Bạn có chắc chắn muốn hủy đơn hàng #${order.id}?`)) {
+                                onUpdateStatus(order.id, "CANCELLED");
+                              }
+                            }}
                             className="flex items-center gap-1.5 px-3 py-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors text-xs font-semibold border border-red-100 cursor-pointer"
                             title="Hủy đơn"
                           >
@@ -157,13 +165,16 @@ function OrderTable({
                       {/* SHIPPING → COMPLETED */}
                       {order.orderStatus === "SHIPPING" && (
                         <button
-                          onClick={() =>
-                            onUpdateStatus(order.id, "COMPLETED")
-                          }
-                          className="p-1.5 text-green-500 hover:bg-green-50 rounded-lg transition-colors cursor-pointer"
+                          onClick={() => {
+                            if (window.confirm(`Xác nhận hoàn thành đơn hàng #${order.id}?`)) {
+                              onUpdateStatus(order.id, "COMPLETED");
+                            }
+                          }}
+                          className="flex items-center gap-1.5 px-3 py-1.5 text-green-600 hover:bg-green-50 rounded-lg transition-colors text-xs font-semibold border border-green-100 cursor-pointer"
                           title="Hoàn thành"
                         >
                           <FontAwesomeIcon icon={faCheckCircle} />
+                          Hoàn thành
                         </button>
                       )}
                     </div>
