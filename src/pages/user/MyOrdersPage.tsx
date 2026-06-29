@@ -8,9 +8,10 @@ import {
   faCreditCard,
   faChevronRight,
   faBox,
+  faCheck,
 } from "@fortawesome/free-solid-svg-icons";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { fetchUserOrders, createVNPayPayment } from "../../features/order/userOrderThunk";
+import { fetchUserOrders, createVNPayPayment, confirmOrderReceived } from "../../features/order/userOrderThunk";
 import { clearPaymentError } from "../../features/order/userOrderSlice";
 import OrderDetailModal from "../../features/order/components/OrderDetailModal";
 import OrderPagination from "../../features/order/components/OrderPagination";
@@ -55,8 +56,16 @@ export default function MyOrdersPage() {
     if (createVNPayPayment.fulfilled.match(paymentAction)) {
       const { paymentUrl } = paymentAction.payload;
       if (paymentUrl) {
-        window.location.href = paymentUrl;
+        window.location.assign(paymentUrl);
       }
+    }
+  };
+
+  // Confirm order received action
+  const handleConfirmReceived = async (orderId: number) => {
+    const confirmAction = await dispatch(confirmOrderReceived(orderId));
+    if (confirmOrderReceived.fulfilled.match(confirmAction)) {
+      dispatch(fetchUserOrders({ page, size: 5, orderStatus: activeTab }));
     }
   };
 
@@ -215,6 +224,21 @@ export default function MyOrdersPage() {
                             Thanh toán lại
                           </>
                         )}
+                      </button>
+                    )}
+
+                    {order.orderStatus === "SHIPPING" && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (window.confirm("Bạn có chắc chắn đã nhận được đơn hàng này không?")) {
+                            handleConfirmReceived(order.id);
+                          }
+                        }}
+                        className="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md shadow-green-100 transition-all flex items-center gap-1.5 cursor-pointer uppercase tracking-wider"
+                      >
+                        <FontAwesomeIcon icon={faCheck} />
+                        Đã nhận hàng
                       </button>
                     )}
 

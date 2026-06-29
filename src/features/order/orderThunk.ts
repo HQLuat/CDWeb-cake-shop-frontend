@@ -51,6 +51,12 @@ export const fetchAdminOrders = createAsyncThunk<
   }
 });
 
+interface SingleApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}
+
 // ==================== UPDATE ORDER STATUS ====================
 export const updateOrderStatus = createAsyncThunk<
   OrderDTO,
@@ -58,14 +64,14 @@ export const updateOrderStatus = createAsyncThunk<
   { rejectValue: string }
 >("order/updateOrderStatus", async ({ id, status }, { rejectWithValue }) => {
   try {
-    const res = await axiosClient.put<OrderDTO>(
+    const res = await axiosClient.put<SingleApiResponse<OrderDTO>>(
       `/orders/${id}/status?status=${status}`,
     );
-    return res.data;
+    return res.data.data;
   } catch (error: unknown) {
     if (axios.isAxiosError(error) && error.response)
       return rejectWithValue(
-        error.response.data?.message || "Cập nhật trạng thái thất bại.",
+        ((error.response.data as Record<string, unknown>)?.message as string) || "Cập nhật trạng thái thất bại.",
       );
     return rejectWithValue("Lỗi kết nối máy chủ!");
   }

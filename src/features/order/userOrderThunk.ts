@@ -105,3 +105,27 @@ export const createVNPayPayment = createAsyncThunk<
     return rejectWithValue("Lỗi kết nối máy chủ!");
   }
 });
+
+interface SingleApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}
+
+// ==================== CONFIRM ORDER RECEIVED ====================
+export const confirmOrderReceived = createAsyncThunk<
+  OrderDTO,
+  number,
+  { rejectValue: string }
+>("userOrder/confirmOrderReceived", async (orderId, { rejectWithValue }) => {
+  try {
+    const res = await axiosClient.put<SingleApiResponse<OrderDTO>>(`/orders/${orderId}/confirm-received`);
+    return res.data.data;
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error) && error.response)
+      return rejectWithValue(
+        ((error.response.data as Record<string, unknown>)?.message as string) || "Xác nhận nhận hàng thất bại.",
+      );
+    return rejectWithValue("Lỗi kết nối máy chủ!");
+  }
+});

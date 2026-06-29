@@ -5,6 +5,7 @@ import {
   fetchOrderDetail,
   createOrder,
   createVNPayPayment,
+  confirmOrderReceived,
 } from "./userOrderThunk";
 
 const initialState: UserOrderState = {
@@ -101,6 +102,26 @@ const userOrderSlice = createSlice({
       .addCase(createVNPayPayment.rejected, (state, action) => {
         state.isPaymentLoading = false;
         state.paymentError = action.payload ?? "Không thể tạo liên kết thanh toán VNPay.";
+      })
+
+      // confirmOrderReceived
+      .addCase(confirmOrderReceived.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(confirmOrderReceived.fulfilled, (state, action) => {
+        state.isLoading = false;
+        const idx = state.orders.findIndex((o) => o.id === action.payload.id);
+        if (idx !== -1) {
+          state.orders[idx] = action.payload;
+        }
+        if (state.selectedOrder && state.selectedOrder.id === action.payload.id) {
+          state.selectedOrder = action.payload;
+        }
+      })
+      .addCase(confirmOrderReceived.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload ?? "Xác nhận nhận hàng thất bại.";
       });
   },
 });
