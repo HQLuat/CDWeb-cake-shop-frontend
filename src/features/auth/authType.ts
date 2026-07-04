@@ -41,3 +41,17 @@ export interface AuthState {
   error: string | null;
   successMessage: string | null;
 }
+export interface UserProfile {
+  id: number;
+  username: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  roleName: string;
+}
+
+export interface UpdateProfilePayload {
+  fullName: string;
+  email: string;
+  phone: string;
+}
