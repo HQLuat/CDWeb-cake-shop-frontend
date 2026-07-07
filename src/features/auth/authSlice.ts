@@ -1,6 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { AuthState } from "./authType";
-import { loginUser, registerUser, loginWithGoogle } from "./authThunk";
+import {
+  loginUser,
+  registerUser,
+  loginWithGoogle,
+  resendVerificationEmail,
+} from "./authThunk";
 
 // Auth state
 const initialState: AuthState = {
@@ -8,6 +13,7 @@ const initialState: AuthState = {
   isLoading: false,
   error: null,
   successMessage: null,
+  resendStatus: "idle",
 };
 
 // Slice
@@ -23,6 +29,7 @@ export const authSlice = createSlice({
     clearMessages: (state) => {
       state.error = null;
       state.successMessage = null;
+      state.resendStatus = "idle";
     },
   },
   extraReducers: (builder) => {
@@ -83,6 +90,26 @@ export const authSlice = createSlice({
       })
       .addCase(loginWithGoogle.rejected, (state, action) => {
         state.isLoading = false;
+        state.error = action.payload as string;
+      })
+
+      // --- RESEND VERIFICATION EMAIL ---
+      .addCase(resendVerificationEmail.pending, (state) => {
+        state.resendStatus = "loading";
+        state.error = null;
+        state.successMessage = null;
+      })
+      .addCase(resendVerificationEmail.fulfilled, (state, action) => {
+        if (action.payload.success) {
+          state.resendStatus = "success";
+          state.successMessage = action.payload.message;
+        } else {
+          state.resendStatus = "error";
+          state.error = action.payload.message;
+        }
+      })
+      .addCase(resendVerificationEmail.rejected, (state, action) => {
+        state.resendStatus = "error";
         state.error = action.payload as string;
       });
   },

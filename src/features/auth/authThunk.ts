@@ -82,3 +82,26 @@ export const loginWithGoogle = createAsyncThunk<
     return rejectWithValue("Lỗi kết nối đến máy chủ!");
   }
 });
+
+// --- RESEND VERIFICATION EMAIL ---
+export const resendVerificationEmail = createAsyncThunk<
+  ApiResponse<void>,
+  string,
+  { rejectValue: string }
+>("auth/resendVerification", async (email, { rejectWithValue }) => {
+  try {
+    const response = await axiosClient.post<ApiResponse<void>>(
+      `/auth/resend-verification`,
+      null,
+      { params: { email } },
+    );
+    return response.data;
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error) && error.response) {
+      return rejectWithValue(
+        error.response.data?.message || "Gửi lại email xác thực thất bại!",
+      );
+    }
+    return rejectWithValue("Lỗi kết nối đến máy chủ!");
+  }
+});

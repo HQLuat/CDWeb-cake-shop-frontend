@@ -40,6 +40,7 @@ export interface AuthState {
   isLoading: boolean;
   error: string | null;
   successMessage: string | null;
+  resendStatus: "idle" | "loading" | "success" | "error";
 }
 export interface UserProfile {
   id: number;

@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faFacebookF,
-  faInstagram,
-} from "@fortawesome/free-brands-svg-icons";
+import { faFacebookF, faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import type { RegisterRequestDTO } from "./authType";
@@ -66,7 +63,12 @@ function RegisterForm() {
     const response = await dispatch(registerUser({ ...formData })).unwrap();
 
     if (response.success) {
-      navigate("/login");
+      navigate("/login", {
+        state: {
+          message:
+            "Đăng ký thành công! Vui lòng kiểm tra email để xác thực tài khoản trước khi đăng nhập.",
+        },
+      });
     }
   };
 
@@ -239,7 +241,11 @@ function RegisterForm() {
               <div className="flex-1 h-px bg-[#6f0001]/10"></div>
             </div>
             <div className="flex justify-center items-center gap-4">
-              <GoogleButton onError={() => setValidationError("Đăng ký qua Google thất bại.")} />
+              <GoogleButton
+                onError={() =>
+                  setValidationError("Đăng ký qua Google thất bại.")
+                }
+              />
               <button className="w-10 h-10 flex items-center justify-center rounded-full bg-[#fbf2ea] text-[#5b403c] hover:bg-[#6f0001] hover:text-white transition-all shadow-sm cursor-pointer">
                 <FontAwesomeIcon icon={faFacebookF} />
               </button>
