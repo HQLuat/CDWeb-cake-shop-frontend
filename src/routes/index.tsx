@@ -22,6 +22,7 @@ import LoginForm from "../features/auth/LoginForm";
 import RegisterForm from "../features/auth/RegisterForm";
 import AdminUserManagement from "../pages/admin/AdminUserManagement";
 import AdminPromotion from "../pages/admin/AdminPromotion";
+import VerifyEmailPage from "../pages/public/VerifyEmailPage";
 
 export const router = createBrowserRouter([
   // ─── PUBLIC ROUTES ──────────────────────────────────────────────
@@ -44,6 +45,10 @@ export const router = createBrowserRouter([
       {
         path: "/products",
         element: <ProductListPage />,
+      },
+      {
+        path: "/verify-email",
+        element: <VerifyEmailPage />,
       },
     ],
   },

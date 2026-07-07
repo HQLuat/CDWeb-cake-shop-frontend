@@ -1,13 +1,11 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faFacebookF,
-  faInstagram,
-} from "@fortawesome/free-brands-svg-icons";
-import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { faFacebookF, faInstagram } from "@fortawesome/free-brands-svg-icons";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { useAppSelector, useAppDispatch } from "../../app/hooks";
 import type { LoginRequestDTO } from "./authType";
-import { loginUser } from "./authThunk";
+import { loginUser, resendVerificationEmail } from "./authThunk";
+import { clearMessages } from "./authSlice";
 import GoogleButton from "./GoogleButton";
 
 function LoginForm() {
@@ -17,27 +15,52 @@ function LoginForm() {
     password: "",
   });
   const [validationError, setValidationError] = useState<string>();
+  const [resendEmail, setResendEmail] = useState("");
+
+  // Thông báo chuyển từ trang đăng ký sang ("Vui lòng kiểm tra email...")
+  const location = useLocation();
+  const [registerNotice, setRegisterNotice] = useState<string | null>(
+    (location.state as { message?: string } | null)?.message ?? null,
+  );
 
   // Redux
   const dispatch = useAppDispatch();
-  const { isLoading, error } = useAppSelector((state) => state.auth);
+  const { isLoading, error, successMessage, resendStatus } = useAppSelector(
+    (state) => state.auth,
+  );
   const navigate = useNavigate();
+
+  // Xoá message cũ khi rời trang / unmount, tránh dính lại lần sau
+  useEffect(() => {
+    return () => {
+      dispatch(clearMessages());
+    };
+  }, [dispatch]);
+
+  // Nếu backend báo tài khoản chưa xác thực → hiện ô nhập email để gửi lại
+  const needsVerification =
+    !!error && error.toLowerCase().includes("chưa được xác thực");
+
+  // Prefill ô resend bằng username nếu nó trông giống email
+  useEffect(() => {
+    if (needsVerification && !resendEmail && formData.username.includes("@")) {
+      setResendEmail(formData.username);
+    }
+  }, [needsVerification, resendEmail, formData.username]);
 
   // Handle login
   const handleLogin = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setRegisterNotice(null); // đã thao tác thì ẩn thông báo cũ đi
 
-    // Validate
     if (formData.username.trim() === "") {
       setValidationError("Vui lòng nhập tên đăng nhập.");
       return;
     }
-
     if (formData.username.includes(" ")) {
       setValidationError("Tên đăng nhập không được chứa khoảng trắng.");
       return;
     }
-
     if (formData.password.length < 6) {
       setValidationError("Mật khẩu phải có ít nhất 6 ký tự.");
       return;
@@ -45,13 +68,22 @@ function LoginForm() {
 
     setValidationError("");
 
-    // send data
     const response = await dispatch(loginUser({ ...formData })).unwrap();
 
     if (response.success) {
       const role = response.data?.role;
       navigate(role === "ADMIN" ? "/admin/analytics" : "/home");
     }
+  };
+
+  // Handle resend verification email
+  const handleResendVerification = async () => {
+    if (!resendEmail.trim()) {
+      setValidationError("Vui lòng nhập email đã dùng để đăng ký.");
+      return;
+    }
+    setValidationError("");
+    await dispatch(resendVerificationEmail(resendEmail.trim()));
   };
 
   return (
@@ -68,10 +100,47 @@ function LoginForm() {
             </p>
           </div>
 
+          {/* Thông báo từ trang đăng ký: "kiểm tra email để xác thực" */}
+          {registerNotice && (
+            <div className="p-3 text-sm text-[#6f0001] bg-[#fbf2ea] border border-[#6f0001]/20 rounded-lg text-center">
+              {registerNotice}
+            </div>
+          )}
+
+          {/* Success alert (vd: gửi lại email xác thực thành công) */}
+          {successMessage && !registerNotice && (
+            <div className="p-3 text-sm text-green-800 bg-green-100 border border-green-300 rounded-lg text-center">
+              {successMessage}
+            </div>
+          )}
+
           {/* Error alert */}
           {(validationError || error) && (
-            <div className="p-3 mb-6 text-sm text-red-200 bg-red-900/50 border border-red-500/50 rounded-lg text-center">
-              {validationError || error}
+            <div className="p-3 text-sm text-red-200 bg-red-900/50 border border-red-500/50 rounded-lg text-center flex flex-col gap-2">
+              <span>{validationError || error}</span>
+
+              {/* Nếu lỗi là do chưa xác thực email, hiện ô gửi lại */}
+              {needsVerification && (
+                <div className="flex flex-col gap-2 pt-2 border-t border-red-500/30">
+                  <input
+                    type="email"
+                    placeholder="Nhập email đã đăng ký"
+                    className="w-full px-4 py-2.5 bg-[#fbf2ea] text-[#3a2a26] rounded-xl text-sm outline-none"
+                    value={resendEmail}
+                    onChange={(e) => setResendEmail(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleResendVerification}
+                    disabled={resendStatus === "loading"}
+                    className="w-full py-2.5 bg-white text-[#6f0001] text-xs font-bold uppercase tracking-widest rounded-full hover:bg-[#fbf2ea] transition-all disabled:opacity-60 cursor-pointer"
+                  >
+                    {resendStatus === "loading"
+                      ? "Đang gửi..."
+                      : "Gửi lại email xác thực"}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -153,7 +222,9 @@ function LoginForm() {
             </div>
 
             <div className="flex justify-center items-center gap-5">
-              <GoogleButton onError={() => setValidationError("Đăng nhập Google thất bại.")} />
+              <GoogleButton
+                onError={() => setValidationError("Đăng nhập Google thất bại.")}
+              />
               <button className="w-10 h-10 flex items-center justify-center rounded-full bg-[#fbf2ea] text-[#5b403c] hover:bg-[#6f0001] hover:text-white transition-all shadow-sm cursor-pointer">
                 <FontAwesomeIcon icon={faFacebookF} />
               </button>
